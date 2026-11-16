@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Gulf Women's Health Map</title>
+<meta name="description" content="A living directory of the founders, clinicians, organisations and investors building for women's health in the Gulf. A HerHealth Builders Club project.">
+<meta property="og:title" content="The Gulf Women's Health Map">
+<meta property="og:description" content="Who's building, convening and backing women's health in the Gulf. Explore by city and by life stage.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://herhealthbuilders.vercel.app/">
+<meta property="og:image" content="https://herhealthbuilders.vercel.app/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='12' fill='%23D9467F'/><circle cx='16' cy='16' r='5' fill='white'/></svg>">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&family=Figtree:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@500&display=swap" rel="stylesheet">
+<style>
+  /* Layout idea: a field guide. Map + life-stage lens up top to filter, then entries grouped by who's building / convening / backing. */
+  :root{
+    --bg:#FFFFFF; --surface:#FFFFFF; --ink:#3B1E2B; --muted:#8C6A78; --line:#F4DCE5;
+    --teal:#D9467F; --teal-soft:#FDEBF2; --rose:#B0336A; --rose-soft:#FCE4EE;
+    --display:"Playfair Display", "Didot", Georgia, serif;
+    --body:"Figtree", "Segoe UI", system-ui, sans-serif;
+    --arabic:"Noto Kufi Arabic", "Geeza Pro", sans-serif;
+    color-scheme:light;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-padding-top:150px}
+  body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  button{font:inherit;color:inherit;cursor:pointer}
+  :focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:6px}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+  h1,h2,h3,h4{text-wrap:balance}
+
+  /* ---------- Header ---------- */
+  header{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+  .hero{position:relative;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;padding:52px 0 40px;align-items:center}
+  .tag{display:inline-flex;gap:8px;align-items:center;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
+  .tag i{width:8px;height:8px;border-radius:50%;background:var(--rose);display:inline-block}
+  h1{font-family:var(--display);font-weight:700;font-size:clamp(40px,5.6vw,70px);line-height:1.02;letter-spacing:-.015em;margin:14px 0 10px}
+  h1 span{color:var(--teal)}
+  .ar{font-family:var(--arabic);font-size:18px;color:var(--muted);direction:rtl;text-align:left;margin-bottom:16px}
+  .lede{font-size:17px;color:var(--muted);max-width:52ch}
+  .cta-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;align-items:center}
+  .btn{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;padding:11px 20px;border-radius:999px;text-decoration:none;border:1px solid var(--line);background:var(--surface)}
+  .btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+  .btn:hover{transform:translateY(-1px)}
+  .stats{display:flex;gap:28px;margin-top:26px;flex-wrap:wrap}
+  .stat b{display:block;font-family:var(--display);font-size:30px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+  .stat span{font-size:12.5px;color:var(--muted)}
+
+  /* Map */
+  .mapcard{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px 18px 14px}
+  .mapcard h2{font-family:var(--display);font-size:15px;font-weight:700;display:flex;justify-content:space-between;align-items:baseline}
+  .mapcard h2 small{font-family:var(--body);font-weight:500;font-size:12px;color:var(--muted)}
+  .map{width:100%;height:auto;display:block;margin:6px 0 8px}
+  .map .route{fill:none;stroke:var(--line);stroke-width:2.5;stroke-linecap:round}
+  .map .route.inland{stroke-dasharray:4 5}
+  .map .sea{fill:var(--teal-soft);opacity:.55}
+  .city{cursor:pointer}
+  .city circle.hit{fill:transparent}
+  .city .pt{fill:var(--surface);stroke:var(--muted);stroke-width:1.5;transition:r .15s}
+  .city.has .pt{fill:var(--teal);stroke:var(--teal)}
+  .city.on .pt{fill:var(--rose);stroke:var(--rose)}
+  .city .lbl{font-family:var(--body);font-size:11px;font-weight:600;fill:var(--ink)}
+  .city.faded .lbl{fill:var(--muted);font-weight:500}
+  .city .n{font-family:var(--body);font-size:10px;font-weight:700;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+  .city:hover .pt,.city:focus .pt{stroke:var(--rose);stroke-width:2.5}
+  .map-chips{display:flex;gap:6px;flex-wrap:wrap}
+  .map-note{font-size:12px;color:var(--muted);margin-top:8px}
+
+  /* Life-stage lens */
+  .lens{padding:26px 0 8px}
+  .lens h2{font-family:var(--display);font-size:15px;font-weight:700;margin-bottom:12px;display:flex;gap:10px;align-items:baseline}
+  .lens h2 small{font-family:var(--body);font-weight:500;font-size:12.5px;color:var(--muted)}
+  .stages{display:grid;grid-template-columns:repeat(6,1fr);gap:0;position:relative}
+  .stages::before{content:"";position:absolute;left:8%;right:8%;top:19px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--rose),var(--teal))}
+  .stage{position:relative;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 6px 8px;text-align:center}
+  .stage .bead{width:38px;height:38px;border-radius:50%;background:var(--surface);border:2px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:13px;font-variant-numeric:tabular-nums;transition:.15s}
+  .stage .nm{font-size:13px;font-weight:600;line-height:1.25}
+  .stage:hover .bead{border-color:var(--teal)}
+  .stage[aria-pressed="true"] .bead{background:var(--teal);border-color:var(--teal);color:#fff}
+  .stage[aria-pressed="true"] .nm{color:var(--teal)}
+
+  /* ---------- Sticky explore bar ---------- */
+  .bar{position:sticky;top:0;z-index:10;background:#FFFFFF;border-bottom:1px solid var(--line)}
+  .bar .wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
+  .search{position:relative;flex:1 1 260px;max-width:340px}
+  .search input{width:100%;padding:10px 14px 10px 36px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font:inherit;font-size:14px;color:var(--ink);outline:none}
+  .search input:focus{border-color:var(--teal)}
+  .search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted)}
+  .tabs{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:3px}
+  .tabs button{border:0;background:none;padding:7px 12px;border-radius:9px;font-size:13.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+  .tabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+  .view{margin-left:auto;display:flex;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:3px}
+  .view button{border:0;background:none;padding:6px 9px;border-radius:9px;color:var(--muted);display:grid;place-items:center}
+  .view button[aria-pressed="true"]{background:var(--teal-soft);color:var(--teal)}
+  .status{width:100%;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted);min-height:24px}
+  .status b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--rose-soft);color:var(--rose);border:0}
+  .chip.plain{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+  .chip.plain[aria-pressed="true"]{background:var(--rose);border-color:var(--rose);color:#fff}
+  .clear{border:0;background:none;color:var(--teal);font-weight:600;font-size:13px;text-decoration:underline}
+
+  /* ---------- Results ---------- */
+  main{padding:8px 0 70px}
+  .group{padding-top:40px}
+  .group-head{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--line)}
+  .group-head .no{font-family:var(--display);font-style:italic;font-weight:600;font-size:44px;line-height:.8;color:var(--teal-soft);-webkit-text-stroke:1.5px var(--teal)}
+  .group-head h2{font-family:var(--display);font-size:clamp(26px,3.2vw,34px);font-weight:700;letter-spacing:-.02em;line-height:1}
+  .group-head p{color:var(--muted);font-size:14px;flex:1 1 260px}
+  .cat{padding-top:20px}
+  .cat-head{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:12.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+  .cat-head i{width:10px;height:10px;border-radius:3px;display:inline-block}
+  .cat-head span{color:var(--muted);font-weight:500;letter-spacing:0}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:9px;transition:border-color .15s, box-shadow .15s, transform .15s}
+  .card:hover{border-color:var(--teal);box-shadow:0 12px 30px -20px rgba(217,70,127,.45);transform:translateY(-2px)}
+  .card-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .card h3{font-family:var(--display);font-size:20px;font-weight:700;letter-spacing:-.015em;line-height:1.15}
+  .card h3 a{text-decoration:none}
+  .card h3 a:hover{color:var(--teal)}
+  .card h3 svg{display:inline;vertical-align:1px;margin-left:4px;color:var(--muted)}
+  .loc{flex-shrink:0;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--teal-soft);color:var(--teal);white-space:nowrap}
+  .desc{font-size:14px;color:var(--muted);max-width:65ch}
+  .note{font-size:12.5px;font-weight:600;color:var(--rose)}
+  .stagerow{display:flex;gap:5px;flex-wrap:wrap}
+  .stagerow span{font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;border:1px solid var(--line);color:var(--muted)}
+  .people{display:flex;flex-direction:column;gap:5px;padding-top:10px;margin-top:auto;border-top:1px solid var(--line)}
+  .person{display:flex;align-items:center;gap:8px;font-size:13.5px}
+  .avatar{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:10.5px;font-weight:700;color:#fff;flex-shrink:0}
+  .person a{font-weight:700;text-decoration:none}
+  .person a:hover{color:var(--teal);text-decoration:underline}
+  .person .li{font-size:9.5px;font-weight:800;color:#fff;background:#0A66C2;border-radius:3px;padding:1px 3px;margin-left:4px;vertical-align:1px}
+  .person .role{color:var(--muted)}
+
+  /* List view */
+  .list .grid{display:block;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .list .card{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 18px;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 16px}
+  .list .card:last-child{border-bottom:0}
+  .list .card:hover{transform:none;box-shadow:none;background:var(--teal-soft)}
+  .list .card-top{flex:0 0 260px}
+  .list .card h3{font-size:16px}
+  .list .desc{flex:1 1 300px;font-size:13.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .list .note,.list .stagerow{display:none}
+  .list .people{flex:0 0 auto;border:0;padding:0;margin:0;flex-direction:row;gap:14px}
+  .list .person .role{display:none}
+
+  .empty{display:none;text-align:center;padding:60px 20px;color:var(--muted)}
+  .empty b{display:block;font-family:var(--display);font-size:22px;color:var(--ink);margin-bottom:6px}
+
+  .join{margin-top:56px;border-radius:22px;padding:30px;display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;background:var(--ink);color:var(--bg)}
+  .join h3{font-family:var(--display);font-size:26px;font-weight:700;letter-spacing:-.02em}
+  .join p{opacity:.75;font-size:14px;margin-top:4px;max-width:60ch}
+  .join a{background:var(--bg);color:var(--ink);text-decoration:none;font-weight:700;padding:12px 20px;border-radius:12px;white-space:nowrap}
+
+  footer{border-top:1px solid var(--line);padding:24px 0 36px;font-size:13px;color:var(--muted)}
+  footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+  /* ---------- Lively layer ---------- */
+  :root{--sun:#F6B3C8}
+  h1 span{font-style:italic;font-weight:600;background:linear-gradient(90deg,var(--teal),var(--rose),var(--sun),var(--teal));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 9s ease-in-out infinite}
+  @keyframes shimmer{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+  .tag i{animation:blink 2.4s ease-in-out infinite}
+  @keyframes blink{0%,100%{box-shadow:0 0 0 0 var(--rose)}50%{box-shadow:0 0 0 6px transparent}}
+
+  .map .route{stroke:var(--teal);opacity:.35;stroke-dasharray:6 7;animation:flow 3s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-26}}
+  .city.has .ring{fill:none;stroke:var(--teal);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:ping 2.2s ease-out infinite}
+  .city.on .ring{stroke:var(--rose)}
+  @keyframes ping{0%{transform:scale(1);opacity:.7}100%{transform:scale(2.6);opacity:0}}
+
+  .ticker{border-bottom:1px solid var(--line);background:var(--surface);overflow:hidden;white-space:nowrap;position:relative}
+  .ticker::before,.ticker::after{content:"";position:absolute;top:0;bottom:0;width:60px;z-index:1;pointer-events:none}
+  .ticker::before{left:0;background:linear-gradient(90deg,var(--surface),transparent)}
+  .ticker::after{right:0;background:linear-gradient(-90deg,var(--surface),transparent)}
+  .track{display:inline-flex;gap:28px;padding:11px 0;animation:marquee 45s linear infinite}
+  .ticker:hover .track{animation-play-state:paused}
+  .track button{border:0;background:none;display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;color:var(--ink)}
+  .track button:hover{color:var(--teal)}
+  .track i{width:8px;height:8px;border-radius:50%;display:inline-block}
+  @keyframes marquee{to{transform:translateX(-50%)}}
+
+
+  .surprise{border:0;background:var(--sun);color:#5A1634;font-weight:700;font-size:13.5px;padding:9px 14px;border-radius:12px;display:inline-flex;gap:6px;align-items:center}
+  .surprise:hover{filter:brightness(1.05);transform:rotate(-2deg)}
+
+  .card{animation:rise .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 45ms);position:relative;overflow:hidden}
+  @keyframes rise{from{opacity:.25;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .card::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--cc);transform:scaleX(.12);transform-origin:left;transition:transform .35s ease}
+  .card:hover::before{transform:scaleX(1)}
+  .card:hover{border-color:var(--cc)}
+  .card.flash{animation:flash 1.6s ease}
+  @keyframes flash{0%,100%{box-shadow:0 0 0 0 transparent}25%,60%{box-shadow:0 0 0 5px var(--sun)}}
+  .stage .bead{transition:transform .2s, background .2s}
+  .stage:hover .bead{transform:scale(1.12)}
+  .stage[aria-pressed="true"] .bead{transform:scale(1.15);box-shadow:0 0 0 6px var(--teal-soft)}
+
+  @media (max-width:900px){
+      }
+  @media (prefers-reduced-motion: reduce){
+    .track,.map .route,.city .ring,h1 span,.tag i,.card{animation:none!important}
+  }
+
+  @media (max-width:900px){
+    .hero{grid-template-columns:1fr;gap:28px}
+    .stages{grid-template-columns:repeat(3,1fr);row-gap:10px}
+    .stages::before{display:none}
+    .view{margin-left:0}
+  }
+  @media (max-width:560px){
+    .wrap{padding:0 16px}
+    .grid{grid-template-columns:1fr}
+    .tabs{overflow-x:auto;max-width:100%}
+    .join{grid-template-columns:1fr}
+    .list .card-top{flex-basis:100%}
+  }
+  @media (prefers-reduced-motion: reduce){ *{transition:none!important} .card:hover,.btn:hover{transform:none} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <div class="tag"><i></i>A living directory · GCC</div>
+        <h1>The Gulf Women's <span>Health</span> Map</h1>
+        <p class="ar" lang="ar">خريطة صحة المرأة في الخليج</p>
+        <p class="lede">A living directory of the founders, clinicians, organisations and investors building for women's health in the Gulf.</p>
+        <div class="cta-row">
+          <a class="btn primary" href="https://www.linkedin.com/in/roshanmaryvarghese/" target="_blank" rel="noopener">Want to be added? Message Roshan</a>
+          <a class="btn" href="#results">Browse the map ↓</a>
+        </div>
+        <div class="stats">
+          <div class="stat"><b id="sTotal">0</b><span>entries</span></div>
+          <div class="stat"><b id="sBuild">0</b><span>startups building</span></div>
+          <div class="stat"><b id="sBack">0</b><span>ways to get backed</span></div>
+          <div class="stat"><b>10 Nov</b><span>last updated, 2026</span></div>
+        </div>
+      </div>
+
+      <div class="mapcard">
+        <h2>Where they're based <small>Tap a city to filter</small></h2>
+        <svg class="map" viewBox="0 0 380 230" role="group" aria-label="Schematic map of Gulf cities">
+          <path class="sea" d="M70 30 C 120 40, 150 70, 175 95 S 215 140, 250 140 S 300 112, 318 118 L 330 140 C 300 150, 270 170, 240 172 S 180 150, 160 125 S 105 70, 60 50 Z"/>
+          <path class="route" d="M88 42 C 120 60, 150 82, 172 100 S 196 128, 205 128 S 240 160, 258 158 S 290 126, 300 124 S 335 150, 352 172"/>
+          <path class="route inland" d="M172 100 C 140 120, 110 140, 82 160"/>
+          <g id="cities"></g>
+        </svg>
+        <div class="map-chips" id="mapChips"></div>
+        <p class="map-note">Faded cities have no entries yet. Know someone there? Tell Roshan.</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="ticker" aria-label="Everyone on the map"><div class="track" id="track"></div></div>
+
+<section class="wrap lens" aria-labelledby="lensTitle">
+  <h2 id="lensTitle">Explore by life stage <small>Who supports women at each point in life</small></h2>
+  <div class="stages" id="stages"></div>
+</section>
+
+<div class="bar" id="results">
+  <div class="wrap">
+    <label class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Search a company, person or topic" aria-label="Search the map">
+    </label>
+    <div class="tabs" id="tabs" role="group" aria-label="Section"></div>
+    <button class="surprise" id="surprise">✦ Surprise me</button>
+    <div class="view" role="group" aria-label="Layout">
+      <button id="vGrid" aria-pressed="true" title="Card view" aria-label="Card view"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></button>
+      <button id="vList" aria-pressed="false" title="List view" aria-label="List view"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4" width="18" height="3" rx="1.5"/><rect x="3" y="10.5" width="18" height="3" rx="1.5"/><rect x="3" y="17" width="18" height="3" rx="1.5"/></svg></button>
+    </div>
+    <div class="status" id="status" aria-live="polite"></div>
+  </div>
+</div>
+
+<main>
+  <div class="wrap">
+    <div id="sections"></div>
+    <div class="empty" id="empty"><b>No one here yet</b>Try clearing a filter, or tell Roshan who should be on the map.</div>
+    <div class="join">
+      <div>
+        <h3>Building for women's health in the Gulf?</h3>
+        <p>This map grows with the community. Founders, clinicians, researchers, investors and organisations are all welcome.</p>
+      </div>
+      <a href="https://www.linkedin.com/in/roshanmaryvarghese/" target="_blank" rel="noopener">Message Roshan on LinkedIn</a>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Curated by <a href="https://www.linkedin.com/in/roshanmaryvarghese/" target="_blank" rel="noopener">Roshan Mary Varghese</a></span>
+    <span>Last updated 10 November 2026</span>
+  </div>
+</footer>
+
+<script>
+const STAGES = [
+  {id:"periods", name:"Periods & cycle"},
+  {id:"fertility", name:"Fertility"},
+  {id:"pregnancy", name:"Pregnancy & motherhood"},
+  {id:"peri", name:"Perimenopause"},
+  {id:"meno", name:"Menopause"},
+  {id:"lifelong", name:"Lifelong & preventive"}
+];
+const GROUPS = [
+  {id:"building", title:"Who's building", blurb:"Startups and care providers working directly with women.",
+   cats:[["Menopause & Midlife","#D9467F"],["Fertility & Hormones","#A25BB5"],["Pregnancy & Maternal","#E9877A"],["Sexual & Reproductive","#C2337A"],["Preventive & Employer","#8E6FD1"]]},
+  {id:"convening", title:"Who's convening", blurb:"Communities, educators and networks driving awareness and workplace change.",
+   cats:[["Community & Workplace","#E0659A"]]},
+  {id:"backing", title:"Who's backing", blurb:"Accelerators, programmes and funders supporting women's health founders.",
+   cats:[["Accelerators","#B34E8E"],["Programmes for Women Founders","#D98AA8"],["Investors & Funders","#7E3F6E"]]}
+];
+const CITIES = [
+  {id:"Kuwait", x:88, y:42, lx:-6, ly:-12, anchor:"start"},
+  {id:"Riyadh", x:82, y:160, lx:0, ly:20, anchor:"middle"},
+  {id:"Bahrain", x:172, y:100, lx:-12, ly:-12, anchor:"end"},
+  {id:"Doha", x:205, y:128, lx:-12, ly:16, anchor:"end"},
+  {id:"Abu Dhabi", x:258, y:158, lx:0, ly:22, anchor:"middle"},
+  {id:"Dubai", x:300, y:124, lx:0, ly:-15, anchor:"middle"},
+  {id:"Muscat", x:352, y:172, lx:0, ly:22, anchor:"end"}
+];
+
+const DATA = [
+  {c:"Menopause & Midlife", co:"VitalWoman Wellness", url:"https://www.linkedin.com/company/vitalwoman-wellness/", loc:"London · with Nabta (UAE)", stages:["peri","meno"], note:"In partnership with Nabta Health",
+   people:[{name:"Roshani Hill", url:"https://www.linkedin.com/in/roshani-hill-vww/", role:"Founder & CEO"}],
+   d:"A joined-up perimenopause and menopause pathway with Nabta Health, covering the functional health side: bloodwork analysed against optimal ranges, patterns connected, and coaching to help women feel better through the hormonal transition."},
+  {c:"Menopause & Midlife", co:"Samt Health", url:"https://samt.health/", place:"UAE", stages:["peri","meno"],
+   d:"Arabic-first menopause support: a health education and self-tracking tool, with English alongside, helping women understand what is changing and what to ask their doctor.",
+   note:"In development · backed by Expo City Dubai Foundation"},
+  {c:"Fertility & Hormones", co:"Ovasave", url:"https://www.linkedin.com/company/ovasave/", place:"Abu Dhabi", stages:["fertility","peri","meno"],
+   people:[{name:"Torkia Mahloul", url:"https://www.linkedin.com/in/torkia-m-0947aa37/", role:"Co-founder & CEO"},
+           {name:"Majd Abu Zant", url:"https://www.linkedin.com/in/majd-abu-zant-64028915/", role:"Co-founder & Chairman"}],
+   d:"Fertility and midlife hormone care, from at-home testing to specialists."},
+  {c:"Fertility & Hormones", co:"Menara Health", url:"https://www.linkedin.com/company/menara-health/", stages:["periods","fertility","pregnancy","peri","meno"],
+   people:[{name:"Kausar Tahir", url:"https://www.linkedin.com/in/kausar-tahir-66880933/", role:"Founder & CEO"}],
+   d:"Hormone health app in 7 languages, from first period to menopause.", note:"Formerly MeNOW Health"},
+  {c:"Pregnancy & Maternal", co:"Mamahood", url:"https://www.linkedin.com/company/mamahood-app/", place:"Dubai", stages:["periods","pregnancy"],
+   people:[{name:"Alina Polyakova", url:"https://www.linkedin.com/in/alina-polyakova-20763610/", role:"Founder"}],
+   d:"Cycle and pregnancy support."},
+  {c:"Pregnancy & Maternal", co:"PeriCare", url:"https://www.linkedin.com/company/pericareme/", stages:["pregnancy"],
+   people:[{name:"Perihan Abouzeid", url:"https://www.linkedin.com/in/pabouzeid/", role:"Founder & CEO"}],
+   d:"Boutique innovation studio reimagining maternal health: science-backed products for mothers, plus programmes for research, IP creation and commercialisation, with a focus on working mothers.",
+   note:"Founding partner of FemTech Hub, Expo City Dubai"},
+  {c:"Sexual & Reproductive", co:"Nawat Health", url:"https://www.linkedin.com/company/nawathealth/", place:"Abu Dhabi", stages:["periods","peri","meno"],
+   people:[{name:"Noor Jaber", url:"https://www.linkedin.com/in/jabernoor/", role:"Founder · public health expert"}],
+   d:"A safe Arabic and English space for women's health, from periods and menopause to sexual and reproductive health, with Arabic-speaking specialists."},
+  {c:"Preventive & Employer", co:"Nabta Health", url:"https://www.linkedin.com/company/nabtahealth/", stages:["lifelong"],
+   people:[{name:"Sophie Smith", url:"https://www.linkedin.com/in/sophie-louise-smith/", role:"Founder & CEO"}],
+   d:"Preventive women's health care for employers and insurers."},
+  {c:"Community & Workplace", co:"Middle East Menopause Organisation (MEMO)", url:"https://www.linkedin.com/company/jointhememo/", place:"Region", stages:["peri","meno"],
+   people:[{name:"Donna Howarth", url:"https://www.linkedin.com/in/donna-howarth-636907255/", role:"Founder & CEO"}],
+   d:"Menopause community, events and advocacy across the region."},
+  {c:"Community & Workplace", co:"The GCC Menopause Hub", url:"https://www.linkedin.com/company/thegccmenopausehub/", stages:["peri","meno"],
+   people:[{name:"Sharon James", url:"https://www.linkedin.com/in/sharonjamescoaching/", role:"Educator & Wellbeing Consultant"}],
+   d:"Menopause education and workplace wellbeing."},
+  {c:"Community & Workplace", co:"The Women in STEM Network (Arab region)", stages:["meno"],
+   people:[{name:"Dr. Rafya Ahmed", url:"https://www.linkedin.com/in/dr-rafya-ahmed-a426601a4/", role:"Regional Director Arab Regions"}],
+   d:"Health education, mentorship and workplace wellbeing, including menopause policies and workshops."},
+  {c:"Accelerators", co:"FemTech Hub at the Women's Pavilion", url:"https://www.linkedin.com/company/womens-pavilion/", place:"Dubai", loc:"Expo City Dubai",
+   d:"Femtech pitch nights, Her Health Majlis talks and community programmes."},
+  {c:"Accelerators", co:"QSTP x Merck FemTech Accelerator", url:"https://www.linkedin.com/company/qstpqf/", place:"Doha",
+   d:"Accelerator for women's health startups using deep tech such as AI, from early to growth stage.",
+   note:"No cost to join · no need to be based in Qatar"},
+  {c:"Accelerators", co:"Organon Women's Health Accelerator", url:"https://organon.com/meta-en/womens-health-accelerator", place:"Region", loc:"MENA, Turkey & Africa", stages:["fertility"],
+   d:"Run by Organon with Flat6Labs for digital health founders working on family planning, fertility and women's wellness.",
+   note:"Third edition launched Feb 2026 · watch for the next round"},
+  {c:"Programmes for Women Founders", co:"Standard Chartered Women in Tech Accelerator", url:"https://sc.com/ae/sustainability/women-in-tech", place:"UAE",
+   d:"For women-led tech startups in any sector, run with Village Capital and C3.",
+   note:"UAE cohort competes for USD 150,000 in equity-free funding"},
+  {c:"Investors & Funders", co:"Meem Foundation", url:"https://www.linkedin.com/company/meem-foundation/", place:"UAE",
+   people:[{name:"Muna Eisa Al Gurg", role:"Founder"}],
+   d:"UAE philanthropic foundation backing entrepreneurial solutions to gender inequality.",
+   note:"Founding partner of FemTech Hub, Expo City Dubai"}
+];
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+const color = {}, groupOf = {};
+GROUPS.forEach(g => g.cats.forEach(([n,c]) => { color[n] = c; groupOf[n] = g.id; }));
+const stageName = Object.fromEntries(STAGES.map(s => [s.id, s.name]));
+const UAE = ["UAE","Dubai","Abu Dhabi"];
+const placeLabel = e => e.loc || (e.place === "Region" ? "Region-wide" : e.place);
+const initials = n => n.replace(/^Dr\.\s*/,"").split(" ").filter(Boolean).slice(0,2).map(w=>w[0]).join("");
+const ext = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17 17 7M8 7h9v9"/></svg>`;
+
+const state = {q:"", section:"all", stage:null, place:null, view:"grid"};
+
+function matchPlace(e, p){
+  if (!p) return true;
+  if (p === "UAE") return UAE.includes(e.place);
+  return e.place === p;
+}
+function matches(e, skip){
+  if (skip !== "section" && state.section !== "all" && groupOf[e.c] !== state.section) return false;
+  if (skip !== "stage" && state.stage && !(e.stages||[]).includes(state.stage)) return false;
+  if (skip !== "place" && !matchPlace(e, state.place)) return false;
+  if (state.q){
+    const hay = [e.co,e.d,e.c,e.place,e.loc,e.note,...(e.stages||[]).map(s=>stageName[s]),...(e.people||[]).map(p=>p.name+" "+p.role)].join(" ").toLowerCase();
+    if (!hay.includes(state.q)) return false;
+  }
+  return true;
+}
+
+/* ---------- map ---------- */
+function renderMap(){
+  const base = DATA.filter(e => matches(e,"place"));
+  $("cities").innerHTML = CITIES.map(c => {
+    const n = base.filter(e => e.place === c.id).length;
+    const total = DATA.filter(e => e.place === c.id).length;
+    const on = state.place === c.id;
+    const r = total ? 9 : 5;
+    return `<g class="city ${total?"has":"faded"} ${on?"on":""}" tabindex="${total?0:-1}" role="button" aria-pressed="${on}" aria-label="${c.id}: ${total} entries" data-p="${total?c.id:""}">
+      <circle class="hit" cx="${c.x}" cy="${c.y}" r="18"/>
+      ${total?`<circle class="ring" cx="${c.x}" cy="${c.y}" r="${r}" style="animation-delay:${(c.x%7)*0.3}s"/>`:""}
+      <circle class="pt" cx="${c.x}" cy="${c.y}" r="${r}"/>
+      ${total?`<text class="n" x="${c.x}" y="${c.y}">${n}</text>`:""}
+      <text class="lbl" x="${c.x+c.lx}" y="${c.y+c.ly}" text-anchor="${c.anchor}">${c.id}</text>
+    </g>`;
+  }).join("");
+  const uae = base.filter(e => UAE.includes(e.place)).length;
+  const reg = base.filter(e => e.place === "Region").length;
+  $("mapChips").innerHTML =
+    `<button class="chip plain" data-p="UAE" aria-pressed="${state.place==="UAE"}">All UAE · ${uae}</button>
+     <button class="chip plain" data-p="Region" aria-pressed="${state.place==="Region"}">Region-wide · ${reg}</button>`;
+}
+function togglePlace(p){ if(!p) return; state.place = state.place === p ? null : p; update(); }
+$("cities").addEventListener("click", e => { const g = e.target.closest(".city"); if (g) togglePlace(g.dataset.p); });
+$("cities").addEventListener("keydown", e => { if ((e.key==="Enter"||e.key===" ") && e.target.closest(".city")){ e.preventDefault(); togglePlace(e.target.closest(".city").dataset.p); }});
+$("mapChips").addEventListener("click", e => { const b = e.target.closest("button"); if (b) togglePlace(b.dataset.p); });
+
+/* ---------- life stages ---------- */
+function renderStages(){
+  const base = DATA.filter(e => matches(e,"stage"));
+  $("stages").innerHTML = STAGES.map(s => {
+    const n = base.filter(e => (e.stages||[]).includes(s.id)).length;
+    return `<button class="stage" data-s="${s.id}" aria-pressed="${state.stage===s.id}"><span class="bead">${n}</span><span class="nm">${s.name}</span></button>`;
+  }).join("");
+}
+$("stages").addEventListener("click", e => { const b = e.target.closest(".stage"); if (!b) return; state.stage = state.stage === b.dataset.s ? null : b.dataset.s; update(); });
+
+/* ---------- tabs & view ---------- */
+function renderTabs(){
+  const base = DATA.filter(e => matches(e,"section"));
+  const opts = [["all","Everyone",base.length], ...GROUPS.map(g => [g.id, g.title, base.filter(e => groupOf[e.c]===g.id).length])];
+  $("tabs").innerHTML = opts.map(([id,t,n]) => `<button data-t="${id}" aria-pressed="${state.section===id}">${t} <span style="opacity:.6">${n}</span></button>`).join("");
+}
+$("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; state.section = b.dataset.t; update(); });
+function setView(v){ state.view = v; $("vGrid").setAttribute("aria-pressed", v==="grid"); $("vList").setAttribute("aria-pressed", v==="list"); document.querySelector("main").classList.toggle("list", v==="list"); }
+$("vGrid").onclick = () => setView("grid");
+$("vList").onclick = () => setView("list");
+$("q").addEventListener("input", e => { state.q = e.target.value.trim().toLowerCase(); update(); });
+
+/* ---------- cards ---------- */
+function card(e){
+  const title = e.url ? `<a href="${e.url}" target="_blank" rel="noopener">${esc(e.co)}${ext}</a>` : esc(e.co);
+  const people = (e.people||[]).map(p => `<div class="person">
+      <span class="avatar" style="background:${color[e.c]}">${esc(initials(p.name))}</span>
+      <span>${p.url ? `<a href="${p.url}" target="_blank" rel="noopener">${esc(p.name)}</a><span class="li">in</span>` : `<strong>${esc(p.name)}</strong>`}
+      <span class="role"> · ${esc(p.role)}</span></span></div>`).join("");
+  const stages = (e.stages||[]).map(s => `<span>${stageName[s]}</span>`).join("");
+  const where = placeLabel(e);
+  return `<article class="card" id="e-${DATA.indexOf(e)}" style="--cc:${color[e.c]};--i:${card.i++}">
+    <div class="card-top"><h3>${title}</h3>${where?`<span class="loc">${esc(where)}</span>`:""}</div>
+    <p class="desc">${esc(e.d)}</p>
+    ${e.note?`<p class="note">${esc(e.note)}</p>`:""}
+    ${stages?`<div class="stagerow" aria-label="Life stages">${stages}</div>`:""}
+    ${people?`<div class="people">${people}</div>`:""}
+  </article>`;
+}
+
+function renderResults(){
+  card.i = 0;
+  const list = DATA.filter(e => matches(e));
+  $("sections").innerHTML = GROUPS.map((g,i) => {
+    const cats = g.cats.map(([name,c]) => {
+      const items = list.filter(e => e.c === name);
+      if (!items.length) return "";
+      return `<div class="cat"><div class="cat-head"><i style="background:${c}"></i>${esc(name)} <span>${items.length}</span></div><div class="grid">${items.map(card).join("")}</div></div>`;
+    }).join("");
+    if (!cats) return "";
+    return `<section class="group" id="${g.id}"><div class="group-head"><span class="no">0${i+1}</span><h2>${g.title}</h2><p>${g.blurb}</p></div>${cats}</section>`;
+  }).join("");
+  $("empty").style.display = list.length ? "none" : "block";
+
+  const chips = [];
+  if (state.stage) chips.push(`<button class="chip" data-x="stage">${stageName[state.stage]} ✕</button>`);
+  if (state.place) chips.push(`<button class="chip" data-x="place">${state.place==="Region"?"Region-wide":state.place==="UAE"?"All UAE":state.place} ✕</button>`);
+  if (state.section!=="all") chips.push(`<button class="chip" data-x="section">${GROUPS.find(g=>g.id===state.section).title} ✕</button>`);
+  if (state.q) chips.push(`<button class="chip" data-x="q">“${esc(state.q)}” ✕</button>`);
+  $("status").innerHTML = `Showing <b>${list.length}</b> of ${DATA.length}` + (chips.length ? ` ${chips.join("")} <button class="clear" data-x="all">Clear all</button>` : "");
+}
+$("status").addEventListener("click", e => {
+  const b = e.target.closest("[data-x]"); if (!b) return;
+  const x = b.dataset.x;
+  if (x==="stage"||x==="all") state.stage = null;
+  if (x==="place"||x==="all") state.place = null;
+  if (x==="section"||x==="all") state.section = "all";
+  if (x==="q"||x==="all"){ state.q = ""; $("q").value = ""; }
+  update();
+});
+
+function update(){ renderMap(); renderStages(); renderTabs(); renderResults(); }
+
+/* ---------- stats (count up) ---------- */
+const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function countUp(el, n){
+  if (reduce){ el.textContent = n; return; }
+  const t0 = performance.now(), dur = 900;
+  el.textContent = "0";
+  (function tick(t){ const k = Math.min(1,(t-t0)/dur); el.textContent = Math.round(n*(1-Math.pow(1-k,3))); if (k<1) requestAnimationFrame(tick); })(t0);
+}
+countUp($("sTotal"), DATA.length);
+countUp($("sBuild"), DATA.filter(e => groupOf[e.c]==="building").length);
+countUp($("sBack"), DATA.filter(e => groupOf[e.c]==="backing").length);
+
+/* ---------- jump to an entry ---------- */
+function reveal(i){
+  state.q = ""; $("q").value = ""; state.stage = null; state.place = null; state.section = "all";
+  update();
+  const el = $("e-"+i); if (!el) return;
+  el.scrollIntoView({behavior: reduce ? "auto" : "smooth", block:"center"});
+  el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+}
+
+/* ---------- ticker ---------- */
+const tick = DATA.map((e,i) => `<button data-i="${i}"><i style="background:${color[e.c]}"></i>${esc(e.co)}</button>`).join("");
+$("track").innerHTML = tick + tick.replace(/<button /g,'<button tabindex="-1" aria-hidden="true" ');
+$("track").addEventListener("click", ev => { const b = ev.target.closest("button"); if (b) reveal(+b.dataset.i); });
+
+
+/* ---------- surprise ---------- */
+$("surprise").onclick = () => reveal(Math.floor(Math.random()*DATA.length));
+
+
+update();
+</script>
+</body>
+</html>
